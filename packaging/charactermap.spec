@@ -1,6 +1,6 @@
 %define _name charactermap
-%define _version 1.2.16
-%define _release 29
+%define _version 1.2.17
+%define _release 31
 %define debug_package %{nil}
 
 Name: %{_name}

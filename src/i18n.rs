@@ -6,7 +6,7 @@ use std::path::PathBuf;
 const GETTEXT_PACKAGE: &str = "charactermap";
 
 pub fn init_i18n() {
-    setlocale(LocaleCategory::LcAll, "");
+    unsafe { setlocale(LocaleCategory::LcAll, "") };
 
     let locale_dir = find_locale_dir()
         .unwrap_or_else(|| PathBuf::from("/usr/share/locale"));
