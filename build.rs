@@ -28,23 +28,24 @@ fn main() {
         panic!("glib-compile-resources failed");
     }
     
-    // Navigate up to the target directory (target/debug or target/release)
-    // Structure is usually: target/<profile>/build/<package>-<hash>/out
-    // So we go up 3 levels to get to target/<profile>
-    let dest_path = Path::new(&out_dir)
-        .parent().unwrap()
-        .parent().unwrap()
-        .parent().unwrap();
+    // Resolve the profile directory (target/debug or target/release) directly
+    // from cargo's environment instead of counting levels up from OUT_DIR.
+    // The build-script output layout changed between cargo versions
+    // (e.g. target/<profile>/build/<pkg>-<hash>/out -> target/<profile>/build/<pkg>/<hash>/out),
+    // so deriving it from CARGO_TARGET_DIR + PROFILE is stable across versions.
+    let target_dir = env::var("CARGO_TARGET_DIR").unwrap_or_else(|_| "target".to_string());
+    let profile = env::var("PROFILE").unwrap();
+    let dest_path = Path::new(&target_dir).join(&profile);
 
 //    Compile translations
-    compile_translations(dest_path);
+    compile_translations(&dest_path);
 }
 
 fn compile_translations(dest_path: &Path) {
     let po_dir = Path::new("po");
     if !po_dir.exists() {
-        return;
-    }
+        panic!("No PO folder!!!");
+    }                              
     
     // Find all .po files
     if let Ok(entries) = fs::read_dir(po_dir) {
